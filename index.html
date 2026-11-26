@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORIA — Notes &amp; Journal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <audio id="bg-music" src="Audio/ambient_music_one.mp3" loop muted autoplay preload="auto"></audio>
+
+    <header class="heading-bar">
+        <div class="bar-left">
+            <button
+                type="button"
+                id="music-toggle"
+                class="music-btn"
+                aria-pressed="false"
+                aria-label="Toggle ambient music"
+                title="Fade music in or out"
+            >
+                <span class="sound-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+                <span class="music-label">Sound</span>
+            </button>
+        </div>
+
+        <h1 class="brand-title">ORIA</h1>
+
+        <nav class="nav-elements" aria-label="Primary navigation">
+            <a href="#journal"><span>Journal</span></a>
+            <a href="#notes"><span>Notes</span></a>
+            <a href="#archive"><span>Archive</span></a>
+            <a href="#preferences"><span>Preferences</span></a>
+        </nav>
+    </header>
+
+    <main class="workspace" aria-label="Journal workspace">
+        <section class="sphere-stage" aria-label="Revolving notes sphere">
+            <div id="sphere-orbit" class="sphere-orbit"></div>
+        </section>
+    </main>
+
+    <div id="note-modal" class="note-modal" hidden aria-hidden="true">
+        <div class="note-modal-backdrop" data-close-modal></div>
+        <article
+            class="note-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-note-title"
+        >
+            <header class="note-sheet-header">
+                <span id="modal-note-date" class="note-sheet-date"></span>
+                <div class="note-sheet-actions">
+                    <span id="save-status" class="save-status" aria-live="polite">Saved</span>
+                    <button
+                        type="button"
+                        id="close-modal-btn"
+                        class="close-modal-btn"
+                        aria-label="Close note preview"
+                    >
+                        Close
+                    </button>
+                </div>
+            </header>
+            <input
+                type="text"
+                id="modal-note-title"
+                class="note-sheet-title"
+                aria-label="Note title"
+                spellcheck="true"
+            >
+            <textarea
+                id="modal-note-body"
+                class="note-sheet-body"
+                aria-label="Note content"
+                spellcheck="true"
+            ></textarea>
+        </article>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
