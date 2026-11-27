@@ -1,6 +1,6 @@
 @font-face {
-    font-family: 'Melodrama';
-    src: url('Fonts/Melodrama-Regular.otf') format('opentype');
+    font-family: 'Boska';
+    src: url('Fonts/Boska-Regular.otf') format('opentype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -30,7 +30,7 @@ body {
     min-height: 100vh;
     background-color: var(--bg);
     color: var(--ink);
-    font-family: 'Melodrama', Georgia, serif;
+    font-family: 'Boska', Georgia, serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -63,7 +63,7 @@ body {
     border: 1px solid rgba(17, 17, 17, 0.16);
     border-radius: 999px;
     color: var(--ink);
-    font-family: 'Melodrama', Georgia, serif;
+    font-family: 'Boska', Georgia, serif;
     font-size: 0.78rem;
     letter-spacing: 0.06em;
     cursor: pointer;
@@ -157,7 +157,7 @@ body {
     overflow: hidden;
     height: 28px;
     padding-left: 10px;
-    font-family: 'Melodrama', Georgia, serif;
+    font-family: 'Boska', Georgia, serif;
 }
 
 .nav-elements a::after {
@@ -194,6 +194,8 @@ body {
 /* Main workspace & invisible centered sphere stage */
 .workspace {
     position: relative;
+    z-index: 1;
+    isolation: isolate;
     height: calc(100vh - 57px);
     min-height: 460px;
     display: flex;
@@ -209,6 +211,15 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.sphere-stage.is-grabbing,
+.sphere-stage.is-grabbing .note-window {
+    cursor: grabbing;
 }
 
 .sphere-orbit {
@@ -217,50 +228,289 @@ body {
     height: 1px;
 }
 
-/* Miniature rectangular note window revolving around the invisible sphere */
+/* Small upright solid black note boxes (or aspect-preserved photo boxes) revolving around the sphere */
 .note-window {
     position: absolute;
     top: 0;
     left: 0;
-    width: 82px;
-    height: 108px;
-    padding: 8px;
+    width: 68px;
+    height: 88px;
+    padding: 0;
     margin: 0;
-    background-color: var(--paper);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 6px 18px rgba(17, 17, 17, 0.05);
-    color: var(--ink);
+    background-color: var(--ink);
+    border: 1px solid var(--ink);
+    box-shadow: 0 8px 20px rgba(17, 17, 17, 0.14);
     text-align: left;
-    cursor: pointer;
+    cursor: grab;
     overflow: hidden;
+    opacity: 1;
     transform-origin: center center;
-    will-change: transform, opacity;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    will-change: transform, opacity, filter;
+    transition: box-shadow 0.25s ease, outline-color 0.25s ease;
     appearance: none;
     -webkit-appearance: none;
 }
 
+.note-window.has-photo {
+    width: auto;
+    height: auto;
+    max-width: 92px;
+    max-height: 92px;
+    padding: 0;
+    background-color: var(--ink);
+    border: 1px solid rgba(17, 17, 17, 0.24);
+}
+
+.note-window-photo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 90px;
+    max-height: 90px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
 .note-window:hover,
 .note-window:focus-visible {
-    border-color: rgba(17, 17, 17, 0.65);
-    box-shadow: 0 10px 24px rgba(17, 17, 17, 0.11);
+    box-shadow: 0 12px 26px rgba(17, 17, 17, 0.24);
+    outline: 1px solid rgba(17, 17, 17, 0.35);
+    outline-offset: 3px;
+}
+
+/* Floating hover description preview */
+.note-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1500;
+    width: 224px;
+    max-width: calc(100vw - 24px);
+    padding: 12px 14px;
+    background-color: var(--paper);
+    border: 1px solid rgba(17, 17, 17, 0.18);
+    box-shadow: 0 14px 32px rgba(17, 17, 17, 0.1);
+    color: var(--ink);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s ease;
+}
+
+.note-tooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.note-tooltip-title {
+    margin: 0 0 6px;
+    font-size: 0.88rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+}
+
+.note-tooltip-body {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: rgba(17, 17, 17, 0.78);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Slide-out Notes Sidebar Drawer */
+.notes-sidebar-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 1800;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.notes-sidebar-wrap.is-open {
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.notes-sidebar-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(250, 249, 246, 0.65);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.notes-sidebar-wrap.is-open .notes-sidebar-backdrop {
+    opacity: 1;
+}
+
+.notes-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 310px;
+    max-width: 88vw;
+    height: 100%;
+    background-color: var(--paper);
+    border-left: 1px solid rgba(17, 17, 17, 0.14);
+    box-shadow: -18px 0 48px rgba(17, 17, 17, 0.08);
+    padding: 22px 22px 26px;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notes-sidebar-wrap.is-open .notes-sidebar {
+    transform: translateX(0);
+}
+
+.notes-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.notes-sidebar-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+.notes-sidebar-actions {
+    padding: 16px 0 14px;
+}
+
+.add-notebook-btn {
+    width: 100%;
+    padding: 9px 14px;
+    background-color: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    font-family: 'Boska', Georgia, serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.add-notebook-btn:hover,
+.add-notebook-btn:focus-visible {
+    background-color: transparent;
+    color: var(--ink);
     outline: none;
 }
 
-/* Miniature un-readable page text rendered inside the small window */
-.note-window-miniature {
-    display: block;
-    width: 264px;
-    font-family: 'Melodrama', Georgia, serif;
-    font-size: 11px;
-    line-height: 1.55;
-    color: rgba(17, 17, 17, 0.82);
-    transform: scale(0.25);
-    transform-origin: top left;
-    pointer-events: none;
-    user-select: none;
-    white-space: pre-wrap;
-    word-break: break-word;
+.notebooks-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.archive-list {
+    padding-top: 14px;
+}
+
+.notebooks-empty {
+    margin: 18px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+.notebook-list-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    text-align: left;
+    font-family: 'Boska', Georgia, serif;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.notebook-list-item:hover,
+.notebook-list-item:focus-visible {
+    border-color: rgba(17, 17, 17, 0.45);
+    background-color: rgba(250, 249, 246, 0.7);
+    outline: none;
+}
+
+.notebook-list-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.notebook-list-title {
+    font-size: 0.88rem;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notebook-list-date {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+}
+
+.notebook-list-thumb {
+    flex-shrink: 0;
+    max-width: 34px;
+    max-height: 34px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 1px solid var(--border);
+}
+
+/* Shared crisp × icon button */
+.icon-close-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(17, 17, 17, 0.18);
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.icon-close-btn:hover,
+.icon-close-btn:focus-visible {
+    border-color: var(--ink);
+    background-color: var(--ink);
+    color: var(--bg);
+    outline: none;
 }
 
 /* Full note preview modal */
@@ -271,7 +521,7 @@ body {
 .note-modal {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -292,13 +542,14 @@ body {
     z-index: 1;
     width: 100%;
     max-width: 540px;
-    max-height: 82vh;
+    max-height: 86vh;
     display: flex;
     flex-direction: column;
     background-color: var(--paper);
     border: 1px solid rgba(17, 17, 17, 0.16);
     box-shadow: 0 24px 60px rgba(17, 17, 17, 0.08);
-    padding: 26px 30px 30px;
+    padding: 24px 30px 28px;
+    opacity: 1;
     animation: sheetRise 0.26s ease forwards;
 }
 
@@ -317,65 +568,180 @@ body {
     color: var(--ink-muted);
 }
 
-.note-sheet-actions {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.save-status {
-    font-size: 0.74rem;
-    letter-spacing: 0.05em;
-    color: var(--ink-muted);
-}
-
-.close-modal-btn {
-    background: transparent;
-    border: 1px solid rgba(17, 17, 17, 0.18);
-    border-radius: 999px;
-    padding: 4px 12px;
-    color: var(--ink);
-    font-family: 'Melodrama', Georgia, serif;
-    font-size: 0.76rem;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-
-.close-modal-btn:hover,
-.close-modal-btn:focus-visible {
-    border-color: var(--ink);
-    background-color: var(--ink);
-    color: var(--bg);
-    outline: none;
-}
-
 .note-sheet-title {
     width: 100%;
-    margin: 18px 0 12px;
+    margin: 16px 0 10px;
     padding: 0;
     border: none;
     background: transparent;
     color: var(--ink);
-    font-family: 'Melodrama', Georgia, serif;
+    font-family: 'Boska', Georgia, serif;
     font-size: 1.25rem;
     font-weight: 400;
     letter-spacing: 0.02em;
     outline: none;
 }
 
+.note-sheet-photo-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.photo-action-btn {
+    background: transparent;
+    border: 1px solid rgba(17, 17, 17, 0.18);
+    border-radius: 999px;
+    padding: 3px 11px;
+    color: var(--ink);
+    font-family: 'Boska', Georgia, serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.photo-action-btn:hover,
+.photo-action-btn:focus-visible {
+    border-color: var(--ink);
+    background-color: var(--ink);
+    color: var(--bg);
+    outline: none;
+}
+
+.note-sheet-photo-wrap[hidden] {
+    display: none;
+}
+
+.note-sheet-photo-wrap {
+    margin: 2px 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.note-sheet-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 190px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 1px solid var(--border);
+}
+
 .note-sheet-body {
     width: 100%;
-    min-height: 220px;
-    max-height: 50vh;
+    min-height: 190px;
+    max-height: 44vh;
     padding: 0;
     border: none;
     background: transparent;
     color: rgba(17, 17, 17, 0.88);
-    font-family: 'Melodrama', Georgia, serif;
+    font-family: 'Boska', Georgia, serif;
     font-size: 0.94rem;
     line-height: 1.75;
     resize: none;
+    outline: none;
+}
+
+/* Keep vs Burn confirmation popup */
+.note-close-confirm[hidden] {
+    display: none;
+}
+
+.note-close-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.note-close-confirm-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(17, 17, 17, 0.18);
+}
+
+.note-close-confirm-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 360px;
+    padding: 20px 22px;
+    background-color: var(--paper);
+    border: 1px solid rgba(17, 17, 17, 0.2);
+    box-shadow: 0 18px 42px rgba(17, 17, 17, 0.14);
+    text-align: center;
+}
+
+.note-close-confirm-text {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.note-close-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.confirm-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: 'Boska', Georgia, serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.confirm-keep-btn {
+    background-color: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+}
+
+.confirm-keep-btn:hover,
+.confirm-keep-btn:focus-visible {
+    background-color: transparent;
+    color: var(--ink);
+    outline: none;
+}
+
+.confirm-archive-btn {
+    background-color: transparent;
+    color: var(--ink);
+    border: 1px solid rgba(17, 17, 17, 0.28);
+}
+
+.confirm-archive-btn:hover,
+.confirm-archive-btn:focus-visible {
+    background-color: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    outline: none;
+}
+
+.confirm-burn-btn {
+    background-color: transparent;
+    color: #8b2020;
+    border: 1px solid rgba(139, 32, 32, 0.45);
+}
+
+.confirm-burn-btn:hover,
+.confirm-burn-btn:focus-visible {
+    background-color: #8b2020;
+    color: #faf9f6;
+    border-color: #8b2020;
     outline: none;
 }
 
@@ -416,13 +782,19 @@ body {
     }
 
     .note-window {
-        width: 72px;
-        height: 96px;
-        padding: 7px;
+        width: 56px;
+        height: 74px;
+        padding: 0;
     }
 
-    .note-window-miniature {
-        width: 232px;
+    .note-window.has-photo {
+        max-width: 76px;
+        max-height: 76px;
+    }
+
+    .note-window-photo {
+        max-width: 74px;
+        max-height: 74px;
     }
 
     .note-sheet {

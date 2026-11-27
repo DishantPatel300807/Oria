@@ -32,17 +32,57 @@
 
         <nav class="nav-elements" aria-label="Primary navigation">
             <a href="#journal"><span>Journal</span></a>
-            <a href="#notes"><span>Notes</span></a>
-            <a href="#archive"><span>Archive</span></a>
+            <a href="#notes" id="notes-nav-link"><span>Notes</span></a>
+            <a href="#archive" id="archive-nav-link"><span>Archive</span></a>
             <a href="#preferences"><span>Preferences</span></a>
         </nav>
     </header>
 
     <main class="workspace" aria-label="Journal workspace">
-        <section class="sphere-stage" aria-label="Revolving notes sphere">
+        <section id="sphere-stage" class="sphere-stage" aria-label="Revolving notes sphere">
             <div id="sphere-orbit" class="sphere-orbit"></div>
         </section>
     </main>
+
+    <aside id="note-tooltip" class="note-tooltip" aria-hidden="true">
+        <div id="note-tooltip-title" class="note-tooltip-title"></div>
+        <p id="note-tooltip-body" class="note-tooltip-body"></p>
+    </aside>
+
+    <div id="notes-sidebar-wrap" class="notes-sidebar-wrap" aria-hidden="true">
+        <div class="notes-sidebar-backdrop" data-close-sidebar></div>
+        <aside id="notes-sidebar" class="notes-sidebar" aria-label="Notebooks drawer">
+            <header class="notes-sidebar-header">
+                <h2 class="notes-sidebar-title">Notebooks</h2>
+                <button
+                    type="button"
+                    id="close-sidebar-btn"
+                    class="icon-close-btn"
+                    aria-label="Close notebooks drawer"
+                >&times;</button>
+            </header>
+            <div class="notes-sidebar-actions">
+                <button type="button" id="add-notebook-btn" class="add-notebook-btn">Add Notebook</button>
+            </div>
+            <div id="notebooks-list" class="notebooks-list" aria-live="polite"></div>
+        </aside>
+    </div>
+
+    <div id="archive-sidebar-wrap" class="notes-sidebar-wrap" aria-hidden="true">
+        <div class="notes-sidebar-backdrop" data-close-archive-sidebar></div>
+        <aside id="archive-sidebar" class="notes-sidebar" aria-label="Archived notebooks drawer">
+            <header class="notes-sidebar-header">
+                <h2 class="notes-sidebar-title">Archive</h2>
+                <button
+                    type="button"
+                    id="close-archive-sidebar-btn"
+                    class="icon-close-btn"
+                    aria-label="Close archive drawer"
+                >&times;</button>
+            </header>
+            <div id="archive-list" class="notebooks-list archive-list" aria-live="polite"></div>
+        </aside>
+    </div>
 
     <div id="note-modal" class="note-modal" hidden aria-hidden="true">
         <div class="note-modal-backdrop" data-close-modal></div>
@@ -54,32 +94,56 @@
         >
             <header class="note-sheet-header">
                 <span id="modal-note-date" class="note-sheet-date"></span>
-                <div class="note-sheet-actions">
-                    <span id="save-status" class="save-status" aria-live="polite">Saved</span>
-                    <button
-                        type="button"
-                        id="close-modal-btn"
-                        class="close-modal-btn"
-                        aria-label="Close note preview"
-                    >
-                        Close
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    id="close-modal-btn"
+                    class="icon-close-btn"
+                    aria-label="Close or burn notebook"
+                >&times;</button>
             </header>
             <input
                 type="text"
                 id="modal-note-title"
                 class="note-sheet-title"
+                placeholder="Untitled notebook"
                 aria-label="Note title"
                 spellcheck="true"
             >
+            <div class="note-sheet-photo-bar">
+                <input type="file" id="modal-photo-input" accept="image/*" hidden>
+                <button type="button" id="attach-photo-btn" class="photo-action-btn">Add Photo</button>
+                <button type="button" id="remove-photo-btn" class="photo-action-btn" hidden>Remove Photo</button>
+            </div>
+            <div id="modal-photo-preview-wrap" class="note-sheet-photo-wrap" hidden>
+                <img id="modal-photo-preview" class="note-sheet-photo" alt="Notebook attachment">
+            </div>
             <textarea
                 id="modal-note-body"
                 class="note-sheet-body"
+                placeholder="Write on this page..."
                 aria-label="Note content"
                 spellcheck="true"
             ></textarea>
         </article>
+
+        <div id="note-close-confirm" class="note-close-confirm" hidden aria-hidden="true">
+            <div class="note-close-confirm-backdrop" data-dismiss-confirm></div>
+            <div
+                class="note-close-confirm-card"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="note-close-confirm-title"
+            >
+                <p id="note-close-confirm-title" class="note-close-confirm-text">
+                    What would you like to do with this page?
+                </p>
+                <div class="note-close-confirm-actions">
+                    <button type="button" id="confirm-keep-btn" class="confirm-btn confirm-keep-btn">keep</button>
+                    <button type="button" id="confirm-archive-btn" class="confirm-btn confirm-archive-btn">archive</button>
+                    <button type="button" id="confirm-burn-btn" class="confirm-btn confirm-burn-btn">burn the page</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
