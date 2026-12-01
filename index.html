@@ -6,8 +6,165 @@
     <title>ORIA — Notes &amp; Journal</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-auth-locked">
     <audio id="bg-music" src="Audio/ambient_music_one.mp3" loop muted autoplay preload="auto"></audio>
+
+    <section id="auth-gate" class="auth-gate" aria-label="ORIA Account Access">
+        <button
+            type="button"
+            id="auth-theme-toggle"
+            class="auth-theme-btn"
+            aria-pressed="false"
+            aria-label="Toggle dark theme"
+        >Dark Mode</button>
+
+        <div class="auth-card">
+            <header class="auth-header">
+                <h1 class="brand-title auth-brand">ORIA</h1>
+                <p id="auth-subtitle" class="auth-subtitle">Sign in to open your private notes &amp; journals</p>
+            </header>
+
+            <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+                <button
+                    type="button"
+                    id="auth-tab-login"
+                    class="auth-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="auth-login-form"
+                >Sign In</button>
+                <button
+                    type="button"
+                    id="auth-tab-register"
+                    class="auth-tab"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="auth-register-form"
+                >Sign Up</button>
+            </div>
+
+            <form id="auth-login-form" class="auth-form" aria-labelledby="auth-tab-login" novalidate>
+                <div class="auth-field">
+                    <label for="login-email" class="auth-label">Email</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        name="email"
+                        class="auth-input"
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                        required
+                    >
+                    <p id="login-email-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="login-password" class="auth-label">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        class="auth-input"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                    <p id="login-password-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <p id="login-error" class="auth-error" role="alert" hidden></p>
+
+                <button type="submit" id="login-submit-btn" class="auth-submit-btn">Sign In</button>
+
+                <p class="auth-switch-copy">
+                    New to ORIA?
+                    <button type="button" id="auth-switch-to-register" class="auth-switch-link">Create an account</button>
+                </p>
+            </form>
+
+            <form id="auth-register-form" class="auth-form" aria-labelledby="auth-tab-register" hidden novalidate>
+                <div class="auth-field">
+                    <label for="register-name" class="auth-label">Name</label>
+                    <input
+                        type="text"
+                        id="register-name"
+                        name="name"
+                        class="auth-input"
+                        autocomplete="name"
+                        placeholder="Your full name"
+                        required
+                    >
+                    <p id="register-name-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-dob" class="auth-label">Date of Birth</label>
+                    <input
+                        type="date"
+                        id="register-dob"
+                        name="dob"
+                        class="auth-input"
+                        autocomplete="bday"
+                        required
+                    >
+                    <p id="register-dob-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-email" class="auth-label">Email</label>
+                    <input
+                        type="email"
+                        id="register-email"
+                        name="email"
+                        class="auth-input"
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                        required
+                    >
+                    <p id="register-email-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-password" class="auth-label">Make a password</label>
+                    <input
+                        type="password"
+                        id="register-password"
+                        name="password"
+                        class="auth-input"
+                        autocomplete="new-password"
+                        placeholder="Make a password"
+                        minlength="5"
+                        required
+                    >
+                    <p id="register-password-error" class="auth-field-error" role="alert" hidden></p>
+                    <span class="auth-field-hint">At least 5 characters, with a number and a special symbol</span>
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-confirm-password" class="auth-label">Confirm password</label>
+                    <input
+                        type="password"
+                        id="register-confirm-password"
+                        name="confirmPassword"
+                        class="auth-input"
+                        autocomplete="new-password"
+                        placeholder="Confirm password"
+                        required
+                    >
+                    <p id="register-confirm-password-error" class="auth-field-error" role="alert" hidden></p>
+                </div>
+
+                <p id="register-error" class="auth-error" role="alert" hidden></p>
+
+                <button type="submit" id="register-submit-btn" class="auth-submit-btn">Create Account</button>
+
+                <p class="auth-switch-copy">
+                    Already have an account?
+                    <button type="button" id="auth-switch-to-login" class="auth-switch-link">Sign in</button>
+                </p>
+            </form>
+        </div>
+    </section>
 
     <header class="heading-bar">
         <div class="bar-left">
@@ -31,16 +188,19 @@
         <h1 class="brand-title">ORIA</h1>
 
         <nav class="nav-elements" aria-label="Primary navigation">
-            <a href="#journal"><span>Journal</span></a>
+            <a href="#journal" id="journal-nav-link" aria-pressed="false"><span>Journal</span></a>
             <a href="#notes" id="notes-nav-link"><span>Notes</span></a>
             <a href="#archive" id="archive-nav-link"><span>Archive</span></a>
-            <a href="#preferences"><span>Preferences</span></a>
+            <a href="#preferences" id="preferences-nav-link"><span>Preferences</span></a>
         </nav>
     </header>
 
     <main class="workspace" aria-label="Journal workspace">
         <section id="sphere-stage" class="sphere-stage" aria-label="Revolving notes sphere">
             <div id="sphere-orbit" class="sphere-orbit"></div>
+        </section>
+        <section id="journal-sphere-stage" class="sphere-stage journal-sphere-stage" aria-label="Revolving journals sphere" hidden>
+            <div id="journal-sphere-orbit" class="sphere-orbit"></div>
         </section>
     </main>
 
@@ -53,7 +213,7 @@
         <div class="notes-sidebar-backdrop" data-close-sidebar></div>
         <aside id="notes-sidebar" class="notes-sidebar" aria-label="Notebooks drawer">
             <header class="notes-sidebar-header">
-                <h2 class="notes-sidebar-title">Notebooks</h2>
+                <h2 id="notes-sidebar-title" class="notes-sidebar-title">Notebooks</h2>
                 <button
                     type="button"
                     id="close-sidebar-btn"
@@ -81,6 +241,71 @@
                 >&times;</button>
             </header>
             <div id="archive-list" class="notebooks-list archive-list" aria-live="polite"></div>
+        </aside>
+    </div>
+
+    <div id="preferences-sidebar-wrap" class="notes-sidebar-wrap" aria-hidden="true">
+        <div class="notes-sidebar-backdrop" data-close-preferences-sidebar></div>
+        <aside id="preferences-sidebar" class="notes-sidebar" aria-label="Preferences drawer">
+            <header class="notes-sidebar-header">
+                <h2 class="notes-sidebar-title">Preferences</h2>
+                <button
+                    type="button"
+                    id="close-preferences-sidebar-btn"
+                    class="icon-close-btn"
+                    aria-label="Close preferences drawer"
+                >&times;</button>
+            </header>
+            <div class="preferences-body">
+                <section class="pref-group">
+                    <div class="pref-row">
+                        <div class="pref-copy">
+                            <span class="pref-label">Dark Mode</span>
+                            <span class="pref-desc">Switch canvas and pages to dark theme</span>
+                        </div>
+                        <button
+                            type="button"
+                            id="dark-mode-toggle"
+                            class="pref-switch"
+                            role="switch"
+                            aria-checked="false"
+                            aria-label="Toggle dark mode"
+                        >
+                            <span class="pref-switch-thumb"></span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="pref-group">
+                    <div class="pref-copy">
+                        <span class="pref-label">Notebook Font (.otf)</span>
+                        <span class="pref-desc">Applies only to notebooks and note pages</span>
+                    </div>
+                    <p id="custom-font-status" class="pref-font-status">Default: Boska</p>
+                    <input
+                        type="file"
+                        id="custom-font-input"
+                        accept=".otf,font/otf,application/vnd.ms-opentype,application/x-font-opentype"
+                        hidden
+                    >
+                    <div class="pref-actions">
+                        <button type="button" id="upload-font-btn" class="pref-btn pref-btn-primary">Choose .otf File</button>
+                        <button type="button" id="reset-font-btn" class="pref-btn" hidden>Reset</button>
+                    </div>
+                    <p id="custom-font-message" class="pref-error" hidden></p>
+                </section>
+
+                <section class="pref-group pref-account-group">
+                    <div class="pref-copy">
+                        <span class="pref-label">Account</span>
+                        <span id="pref-user-name" class="pref-desc">Signed in</span>
+                        <span id="pref-user-email" class="pref-font-status"></span>
+                    </div>
+                    <div class="pref-actions">
+                        <button type="button" id="sign-out-btn" class="pref-btn">Sign Out</button>
+                    </div>
+                </section>
+            </div>
         </aside>
     </div>
 
@@ -141,6 +366,152 @@
                     <button type="button" id="confirm-keep-btn" class="confirm-btn confirm-keep-btn">keep</button>
                     <button type="button" id="confirm-archive-btn" class="confirm-btn confirm-archive-btn">archive</button>
                     <button type="button" id="confirm-burn-btn" class="confirm-btn confirm-burn-btn">burn the page</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="journal-modal" class="note-modal" hidden aria-hidden="true">
+        <div class="note-modal-backdrop" data-close-journal-modal></div>
+        <article
+            class="note-sheet journal-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="journal-modal-title"
+        >
+            <header class="note-sheet-header">
+                <span id="journal-modal-date" class="note-sheet-date"></span>
+                <button
+                    type="button"
+                    id="close-journal-modal-btn"
+                    class="icon-close-btn"
+                    aria-label="Close or burn journal"
+                >&times;</button>
+            </header>
+            <input
+                type="text"
+                id="journal-modal-title"
+                class="note-sheet-title journal-sheet-title"
+                placeholder="Journal heading..."
+                aria-label="Journal heading"
+                spellcheck="true"
+            >
+            <div class="journal-toolbar" role="toolbar" aria-label="Journal formatting">
+                <div class="journal-font-hover" tabindex="0" aria-label="Font slider">
+                    <span class="journal-font-trigger" aria-hidden="true">F</span>
+                    <div class="journal-font-slider-wrap">
+                        <input
+                            type="range"
+                            id="journal-font-size-slider"
+                            class="journal-font-slider"
+                            min="12"
+                            max="28"
+                            step="1"
+                            value="15"
+                            aria-label="Journal font size"
+                        >
+                        <span id="journal-font-size-label" class="journal-font-size-label">15px</span>
+                        <button
+                            type="button"
+                            id="journal-font-family-btn"
+                            class="journal-tool-btn journal-font-family-btn"
+                            title="Cycle journal typeface"
+                        >Boska</button>
+                    </div>
+                </div>
+
+                <div class="journal-tool-group" role="group" aria-label="Text alignment">
+                    <button
+                        type="button"
+                        id="journal-align-left"
+                        class="journal-tool-btn is-active"
+                        data-journal-align="left"
+                        aria-pressed="true"
+                        aria-label="Align left"
+                        title="Align left"
+                    >L</button>
+                    <button
+                        type="button"
+                        id="journal-align-center"
+                        class="journal-tool-btn"
+                        data-journal-align="center"
+                        aria-pressed="false"
+                        aria-label="Align center"
+                        title="Align center"
+                    >C</button>
+                    <button
+                        type="button"
+                        id="journal-align-right"
+                        class="journal-tool-btn"
+                        data-journal-align="right"
+                        aria-pressed="false"
+                        aria-label="Align right"
+                        title="Align right"
+                    >R</button>
+                </div>
+
+                <div class="journal-tool-group" role="group" aria-label="Text emphasis">
+                    <button
+                        type="button"
+                        id="journal-bold-btn"
+                        class="journal-tool-btn journal-bold-btn"
+                        aria-pressed="false"
+                        aria-label="Bold"
+                        title="Bold"
+                    >B</button>
+                    <button
+                        type="button"
+                        id="journal-italic-btn"
+                        class="journal-tool-btn journal-italic-btn"
+                        aria-pressed="false"
+                        aria-label="Italic"
+                        title="Italic"
+                    >I</button>
+                </div>
+
+                <div class="journal-emoji-wrap">
+                    <button
+                        type="button"
+                        id="journal-emoji-btn"
+                        class="journal-tool-btn"
+                        aria-expanded="false"
+                        aria-label="Insert emoji"
+                        title="Add emoji"
+                    >&#9786;</button>
+                    <div id="journal-emoji-picker" class="journal-emoji-picker" hidden aria-label="Emoji picker"></div>
+                </div>
+            </div>
+            <div class="note-sheet-photo-bar">
+                <input type="file" id="journal-photo-input" accept="image/*" hidden>
+                <button type="button" id="journal-attach-photo-btn" class="photo-action-btn">Add Photo</button>
+                <button type="button" id="journal-remove-photo-btn" class="photo-action-btn" hidden>Remove Photo</button>
+            </div>
+            <div id="journal-photo-preview-wrap" class="note-sheet-photo-wrap" hidden>
+                <img id="journal-photo-preview" class="note-sheet-photo" alt="Journal attachment">
+            </div>
+            <textarea
+                id="journal-modal-body"
+                class="note-sheet-body journal-sheet-body"
+                placeholder="Write in your journal..."
+                aria-label="Journal content"
+                spellcheck="true"
+            ></textarea>
+        </article>
+
+        <div id="journal-close-confirm" class="note-close-confirm" hidden aria-hidden="true">
+            <div class="note-close-confirm-backdrop" data-dismiss-journal-confirm></div>
+            <div
+                class="note-close-confirm-card"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="journal-close-confirm-title"
+            >
+                <p id="journal-close-confirm-title" class="note-close-confirm-text">
+                    What would you like to do with this journal?
+                </p>
+                <div class="note-close-confirm-actions">
+                    <button type="button" id="journal-confirm-keep-btn" class="confirm-btn confirm-keep-btn">keep</button>
+                    <button type="button" id="journal-confirm-burn-btn" class="confirm-btn confirm-burn-btn">burn the page</button>
                 </div>
             </div>
         </div>
